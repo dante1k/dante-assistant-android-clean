@@ -61,4 +61,16 @@ class HarkPlanTest {
     fun rejectsUnknownExecutionState() {
         HarkPlan.create(listOf(HarkPlanTask("a", "A"))).readyTasks(setOf("not-in-plan"))
     }
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsTaskMarkedBothCompletedAndRunning() {
+        val plan = HarkPlan.create(listOf(HarkPlanTask("a", "A")))
+        plan.readyTasks(completed = setOf("a"), running = setOf("a"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsTaskMarkedBothFailedAndCompleted() {
+        val plan = HarkPlan.create(listOf(HarkPlanTask("a", "A")))
+        plan.blockedTasks(failed = setOf("a"), completed = setOf("a"))
+    }
+
 }
