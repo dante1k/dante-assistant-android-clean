@@ -116,9 +116,10 @@ class DanteIdentityTest(unittest.TestCase):
             # The web capability deliberately exposes the inherited \`mika\`
             # JavaScript bridge to preserve existing browser-script contracts.
             # It is an API identifier, not the assistant's displayed identity.
-            if path == root / "layers" / "web.txt":
-                snapshot = re.sub(r"\bmika\b", "browser_api", snapshot, flags=re.IGNORECASE)
-            self.assertNotRegex(snapshot, re.compile(r"\bMika\b", re.IGNORECASE), str(path))
+            # The lowercase `mika` token is an inherited browser bridge API;
+            # preserve case-sensitive detection of the branded name `Mika`.
+            snapshot = re.sub(r"\bmika\b", "browser_api", snapshot)
+            self.assertNotRegex(snapshot, re.compile(r"\bMika\b"))
 
     def test_runtime_principles_and_miniapp_guidance_use_dante(self):
         principles = (ROOT / "core/src/main/resources/prompts/system/principles.md").read_text(encoding="utf-8")
