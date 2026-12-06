@@ -38,6 +38,7 @@ class HarkPlan private constructor(
     /** Tasks eligible to start now; failed dependencies are never treated as completed. */
     fun readyTasks(completed: Set<String>, running: Set<String> = emptySet()): List<HarkPlanTask> {
         requireKnown(completed + running)
+        require(completed.intersect(running).isEmpty()) { "a task cannot be both completed and running" }
         return tasks.filter { task ->
             task.id !in completed && task.id !in running && task.dependsOn.all(completed::contains)
         }
@@ -46,6 +47,7 @@ class HarkPlan private constructor(
     /** All pending descendants that can no longer run because a dependency failed. */
     fun blockedTasks(failed: Set<String>, completed: Set<String> = emptySet()): Set<String> {
         requireKnown(failed + completed)
+        require(failed.intersect(completed).isEmpty()) { "a task cannot be both failed and completed" }
         val blocked = failed.toMutableSet()
         var changed: Boolean
         do {
