@@ -129,7 +129,8 @@ class DanteIdentityTest(unittest.TestCase):
         self.assertIn("small tools DANTE built", miniapps)
         self.assertNotRegex(miniapps, re.compile(r"\bMika\b", re.IGNORECASE))
         self.assertIn("DANTE's browser", web)
-        self.assertNotRegex(web, re.compile(r"\bMika\b", re.IGNORECASE))
+        # Lowercase `mika` is the inherited browser bridge API; only the branded name is forbidden here.
+        self.assertNotRegex(web, re.compile(r"\bMika\b"))
 
     def test_shared_download_directory_uses_dante(self):
         exporter = (ROOT / "app/src/main/java/com/wangzan101/mika/media/ShareFileExporter.kt").read_text(encoding="utf-8")
