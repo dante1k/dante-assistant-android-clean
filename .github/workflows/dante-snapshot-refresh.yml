@@ -1,0 +1,38 @@
+name: DANTE snapshot regeneration
+# Reproducible on-demand candidate generation; outputs remain subject to review.
+
+on:
+  push:
+    branches: [dante/phase-1-identity-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    if: contains(github.event.head_commit.message, '[refresh-snapshots]') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Regenerate reviewed snapshot candidates
+        run: ./gradlew :core:test --tests '*LoopScenarioTest' --tests '*PromptSurfaceTest' --tests '*SystemPromptAssemblyTest' --tests '*PromptLayoutTest' -PupdateSnapshots --stacktrace
+      - name: Upload regenerated snapshots
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dante-snapshots-${{ github.sha }}
+          path: |
+            core/src/test/resources/loop-snapshots/
+            core/src/test/resources/prompt-surface/
+            core/src/test/resources/prompts/golden/
+          retention-days: 7
+          if-no-files-found: error

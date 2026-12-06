@@ -1,0 +1,3 @@
+List DANTE's own settings that may be changed: each key, a readable label, the current value and, when the value must be one of a few, the choices. An option with no choices accepts validated free text. The assistant_name option changes the assistant's spoken/display name; an empty value restores DANTE. Model, API keys, network access for commands and anything that deletes data are never listed.
+
+Call it before settings_set, and only when the user asks to change how DANTE behaves ("be faster", "don't mute the apps", "switch to dark mode", or "call yourself Athena").
