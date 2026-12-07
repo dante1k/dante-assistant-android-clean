@@ -91,6 +91,11 @@ class DanteIdentityTest(unittest.TestCase):
                 root = ET.parse(path).getroot()
                 for item in root.findall("string"):
                     value = item.text or ""
+                    # Apache-2.0 attribution of the upstream project is a legal notice, not branding.
+                    if item.attrib.get("name") == "about_author":
+                        self.assertTrue(value.startswith("DANTE"), f"{path}: attribution must lead with DANTE")
+                        self.assertIn("Apache-2.0", value)
+                        continue
                     self.assertNotRegex(value, re.compile(r"\bMika\b", re.IGNORECASE), f"{path}:{item.attrib.get('name')}")
                     self.assertNotRegex(value, re.compile(r"github\.com/wangzan101/(?:mika|DANTE)", re.IGNORECASE), f"{path}:{item.attrib.get('name')}")
 
@@ -164,3 +169,25 @@ class DanteIdentityTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DanteDistributionTest(unittest.TestCase):
+    def test_about_screen_does_not_show_upstream_author_contacts(self):
+        about = (ROOT / "app/src/main/java/com/wangzan101/mika/about/ui/AboutScreen.kt").read_text(encoding="utf-8")
+        self.assertNotIn("MikaLinks.X", about)
+        self.assertNotIn("AboutCopy.GROUP, first", about)
+        self.assertIn("R.drawable.dante_launcher_art", about)
+
+    def test_updates_and_voice_packs_use_separate_release_roots(self):
+        links = (ROOT / "app/src/main/java/com/wangzan101/mika/about/MikaLinks.kt").read_text(encoding="utf-8")
+        self.assertIn('REPO = "https://github.com/dante1k/dante-assistant-android-clean"', links)
+        self.assertIn("VOICE_MODELS_RELEASES", links)
+        urls = (ROOT / "app/src/main/java/com/wangzan101/mika/download/DownloadUrls.kt").read_text(encoding="utf-8")
+        self.assertIn("packRelease", urls)
+
+    def test_release_workflow_never_publishes_stable_directly(self):
+        wf = (ROOT / ".github/workflows/dante-release.yml").read_text(encoding="utf-8")
+        self.assertIn("--draft", wf)
+        self.assertIn("--prerelease", wf)
+        self.assertIn("verify --print-certs", wf)
+
