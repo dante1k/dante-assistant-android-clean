@@ -16,6 +16,13 @@ object MikaLinks {
     /** 检查更新只问 GitHub 发布页(不登录,每小时有次数限制)。 */
     const val LATEST_RELEASE_API = "https://api.github.com/repos/dante1k/dante-assistant-android-clean/releases/latest"
 
+    /**
+     * 离线语音包仍托管在上游 Mika 仓库的固定发布(Apache-2.0,随包附许可证)。
+     * DANTE 仓库没有这些附件,所以语音包的信任根和 App 更新分开:更新只认 DANTE 发布,语音包只认这个前缀。
+     * Offline voice packs stay hosted on the upstream Mika release; app updates only trust DANTE releases.
+     */
+    const val VOICE_MODELS_RELEASES = "https://github.com/wangzan101/Mika/releases"
+
     /** 反馈时预先填进问题模板的设备与版本信息。 */
     data class Device(
         val manufacturer: String,

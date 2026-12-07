@@ -13,7 +13,7 @@ class DownloadUrlsTest {
 
     /** 和更新原来的规则一模一样:官方附件,或「镜像前缀 + 官方地址」,都得是 .apk。 */
     @Test fun apkRulesUnchanged() {
-        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk"
+        val official = "https://github.com/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.apk"
         DownloadUrls.requireTrusted(official, official, mirrors, ".apk")
         DownloadUrls.requireTrusted("https://ghfast.top/$official", official, mirrors, ".apk")
         DownloadUrls.requireTrusted(official.replace(".apk", ".APK"), official.replace(".apk", ".APK"), mirrors, ".apk")
@@ -23,17 +23,19 @@ class DownloadUrlsTest {
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/dante1k/dante-assistant-android-clean/releases/tag/v0.2.0" to mirrors,
         )) rejects { DownloadUrls.requireTrusted(url, official, allowed, ".apk") }
         for (url in listOf(
-            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "http://github.com/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.apk",
+            "https://github.com.evil.test/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.apk",
             "https://github.com/other/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.zip",
-            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            // 上游 Mika 的发布不是 DANTE 的更新来源(签名也不同)。
+            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "https://github.com/dante1k/dante-assistant-android-clean/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://github.com/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.zip",
+            "https://user:pass@github.com/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.apk",
+            "https://github.com:8443/dante1k/dante-assistant-android-clean/releases/download/v0.2.0/DANTE.apk",
             // 语音包的上游主机不能拿来当更新包的官方地址。
             "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/Mika.apk",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, ".apk") }
@@ -67,8 +69,10 @@ class DownloadUrlsTest {
             "https://huggingface.co.evil.test/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
             // 上游只认固定提交,不认会变的分支。
             "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/main/base-tokens.txt",
-            "https://github.com/other/Mika/releases/download/voice-models-v1/x",
+            "https://github.com/other/DANTE/releases/download/voice-models-v1/x",
             "https://raw.githubusercontent.com/openai/whisper/main/LICENSE",
+            // 语音包只认语音包仓库的发布,DANTE 的 App 发布不能顶替。
+            "https://github.com/dante1k/dante-assistant-android-clean/releases/download/voice-models-v1/x",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, null) }
         for ((url, official, allowed) in listOf(
             Triple("https://ghfast.top/$release", release, emptyList()),
