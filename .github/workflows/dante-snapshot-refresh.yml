@@ -3,7 +3,7 @@ name: DANTE snapshot regeneration
 
 on:
   push:
-    branches: [dante/phase-1-identity-foundation]
+    branches: ['dante/**']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,8 @@ jobs:
         with:
           cache-provider: basic
       - name: Regenerate reviewed snapshot candidates
+        env:
+          UPDATE_GOLDEN: "1"
         run: ./gradlew :core:test --tests '*LoopScenarioTest' --tests '*PromptSurfaceTest' --tests '*SystemPromptAssemblyTest' --tests '*PromptLayoutTest' -PupdateSnapshots --stacktrace
       - name: Upload regenerated snapshots
         if: success()
