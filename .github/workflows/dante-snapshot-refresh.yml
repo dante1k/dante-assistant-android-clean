@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   regenerate:
@@ -27,6 +27,18 @@ jobs:
         env:
           UPDATE_GOLDEN: "1"
         run: ./gradlew :core:test --tests '*LoopScenarioTest' --tests '*PromptSurfaceTest' --tests '*SystemPromptAssemblyTest' --tests '*PromptLayoutTest' -PupdateSnapshots --stacktrace
+      - name: Commit reviewed snapshot candidates
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add core/src/test/resources/loop-snapshots/ core/src/test/resources/prompt-surface/ core/src/test/resources/prompts/golden/
+          if git diff --cached --quiet; then
+            echo "No snapshot changes to commit."
+            exit 0
+          fi
+          git commit -m "test: refresh reviewed DANTE snapshots"
+          git push
       - name: Upload regenerated snapshots
         if: success()
         uses: actions/upload-artifact@v7
