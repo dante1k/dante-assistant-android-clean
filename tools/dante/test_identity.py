@@ -150,14 +150,14 @@ class DanteIdentityTest(unittest.TestCase):
         self.assertTrue(guide.is_file(), "DANTE MCP setup guide must exist")
         for locale in ("values", "values-es", "values-zh"):
             content = (ROOT / "app/src/main/res" / locale / "strings_mcp.xml").read_text(encoding="utf-8")
-            self.assertIn("dante1k/dante-assistant-android/blob/dante/phase-1-identity-foundation/docs/DANTE_MCP_SETUP.md", content)
+            self.assertIn("dante1k/dante-assistant-android-clean/blob/public-clean/docs/DANTE_MCP_SETUP.md", content)
             self.assertNotIn("wangzan101/DANTE", content)
             self.assertNotIn("wangzan101/Mika", content)
 
     def test_share_examples_link_to_the_current_repository(self):
         for locale in ("values", "values-es"):
             content = (ROOT / "app/src/main/res" / locale / "strings_chat.xml").read_text(encoding="utf-8")
-            self.assertIn("https://github.com/dante1k/dante-assistant-android", content)
+            self.assertIn("https://github.com/dante1k/dante-assistant-android-clean", content)
             self.assertNotIn("github.com/wangzan101/mika", content)
             self.assertNotIn("github.com/wangzan101/DANTE", content)
 
