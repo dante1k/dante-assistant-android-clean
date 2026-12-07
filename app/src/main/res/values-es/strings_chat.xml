@@ -8,7 +8,7 @@
     <string name="chat_greeting_evening">Buenas noches</string>
     <string name="chat_greeting_night">Despierto hasta tarde</string>
     <string name="chat_empty_prompt">¿Qué debería hacer DANTE?</string>
-    <string name="chat_example_github_star">Abre https://github.com/dante1k/dante-assistant-android y dale una estrella al proyecto DANTE.</string>
+    <string name="chat_example_github_star">Abre https://github.com/dante1k/dante-assistant-android-clean y dale una estrella al proyecto DANTE.</string>
     <string name="chat_example_follow">Abre X, busca a Wang Zan (@wangzan101) y sigue la cuenta.</string>
     <string name="chat_example_group_summary">Abre WhatsApp y resume los mensajes no leídos de hoy, destacando todo lo que necesite mi respuesta.</string>
     <string name="chat_example_alarms">Pon alarmas mañana por la mañana a las 9:40, 9:50 y 10:00.</string>
@@ -342,7 +342,7 @@
     <string name="chat_example_group_summary_blurb">Ponte al día con los mensajes de hoy</string>
     <string name="chat_example_share_title">Comparte DANTE con un amigo</string>
     <string name="chat_example_share_blurb">Recomiéndalo a quien le sirva</string>
-    <string name="chat_example_share">Comparte el proyecto DANTE https://github.com/dante1k/dante-assistant-android con un amigo. Preséntalo como un proyecto en desarrollo, no como un producto terminado.</string>
+    <string name="chat_example_share">Comparte el proyecto DANTE https://github.com/dante1k/dante-assistant-android-clean con un amigo. Preséntalo como un proyecto en desarrollo, no como un producto terminado.</string>
     <string name="chat_video">Vídeo</string>
     <string name="chat_video_play">Reproducir</string>
     <string name="chat_editing_message">Editando mensaje</string>
