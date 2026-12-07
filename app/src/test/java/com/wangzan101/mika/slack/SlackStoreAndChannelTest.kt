@@ -36,7 +36,7 @@ class SlackStoreAndChannelTest {
         botToken = "xoxb-test",
         appToken = "xapp-test",
         botUserId = "U_BOT",
-        botName = "Mika",
+        botName = "DANTE",
         teamId = "T1",
         teamName = "Acme",
         ownerUserId = "U_OWNER",

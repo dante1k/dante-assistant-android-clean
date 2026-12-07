@@ -164,6 +164,7 @@ class AdbIdentityTest {
     fun selfSignedCertificateParsesAndVerifies() {
         val cert = TestTls.client.certificate
         assertEquals(3, cert.version)
+        // CN técnico heredado: se conserva para no alterar certificados ADB ya emparejados (ver ADR de identidad).
         assertEquals("CN=Mika", cert.subjectX500Principal.name)
         assertEquals(cert.subjectX500Principal, cert.issuerX500Principal)
         assertEquals("SHA256withRSA", cert.sigAlgName)

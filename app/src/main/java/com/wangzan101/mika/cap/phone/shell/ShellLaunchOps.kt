@@ -352,7 +352,7 @@ internal fun ShellService.launchSystemAction(displayId: Int, intent: Intent, asM
         asMika.send(context, 0, null, null, null, null, options.toBundle())
         START_OK
     } catch (t: Throwable) {
-        Log.w(TAG, "sending ${intent.action} as Mika failed", t)
+        Log.w(TAG, "sending ${intent.action} as DANTE failed", t)
         START_ERROR
     }
 }

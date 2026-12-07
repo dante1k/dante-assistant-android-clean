@@ -162,37 +162,37 @@ androidComponents {
     beforeVariants { variant -> if (variant.buildType != "debug") variant.enableUnitTest = false }
 }
 
-// 发布包签名:assembleRelease 出包后接着用发布密钥签,并带上从旧证书(早期版本用的本机调试证书)换到发布密钥的
-// 证明 signing/mika.lineage,装着旧版的手机能直接覆盖升级。密钥和密码只放在本机 ~/.gradle/gradle.properties
-// (mikaReleaseStoreFile / mikaReleaseStorePassword / mikaReleaseKeyAlias / mikaOldStoreFile),缺了就跳过,
-// 产物仍只是 *-unsigned.apk。签好的包:outputs/apk/release/Mika-v<版本>.apk、Mika-v<版本>-arm64.apk。说明见 docs/dev/release.md
+// DANTE release signing / Firma de publicación de DANTE.
+// assembleRelease produce *-unsigned.apk; si existen las propiedades danteReleaseStoreFile / danteReleaseStorePassword /
+// danteReleaseKeyAlias (en ~/.gradle/gradle.properties o como ORG_GRADLE_PROJECT_* en CI), se firman con apksigner y se
+// generan outputs/apk/release/DANTE-v<versión>.apk y DANTE-v<versión>-arm64.apk. Sin propiedades no se firma nada.
+// El linaje de rotación heredado de Mika (signing/mika.lineage) pertenece a la clave del proyecto original y no se usa:
+// DANTE tiene su propia clave, por lo que una instalación de Mika no puede actualizarse a DANTE (paquetes distintos).
+// Ver docs/dev/dante-release.md.
 val releaseSigning: Map<String, String?> =
-    listOf("mikaReleaseStoreFile", "mikaReleaseStorePassword", "mikaReleaseKeyAlias", "mikaOldStoreFile")
+    listOf("danteReleaseStoreFile", "danteReleaseStorePassword", "danteReleaseKeyAlias")
         .associateWith { providers.gradleProperty(it).orNull }
 val signReleaseApks by tasks.registering {
-    description = "Signs the release APKs with the release key and the rotation lineage from the old certificate."
-    onlyIf { releaseSigning.values.all { it != null } }
+    description = "Signs the DANTE release APKs with the DANTE release key."
+    onlyIf { releaseSigning.values.all { !it.isNullOrBlank() } }
     val version = android.defaultConfig.versionName
     val dir = layout.buildDirectory.dir("outputs/apk/release")
-    val lineage = file("signing/mika.lineage")
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     doLast {
         val out = dir.get().asFile
-        mapOf("universal" to "Mika-v$version.apk", "arm64-v8a" to "Mika-v$version-arm64.apk").forEach { (abi, name) ->
+        mapOf("universal" to "DANTE-v$version.apk", "arm64-v8a" to "DANTE-v$version-arm64.apk").forEach { (abi, name) ->
+            val unsigned = out.resolve("app-$abi-release-unsigned.apk")
+            if (!unsigned.isFile) return@forEach
             val signed = out.resolve(name)
             val process = ProcessBuilder(
                 apksigner.path, "sign",
-                // 第一个签名者是旧证书:v1/v2 签名和换钥证明都要它
-                "--ks", releaseSigning.getValue("mikaOldStoreFile"), "--ks-pass", "pass:android",
-                "--ks-key-alias", "androiddebugkey", "--key-pass", "pass:android",
-                "--next-signer", "--ks", releaseSigning.getValue("mikaReleaseStoreFile"),
-                "--ks-pass", "env:MIKA_RELEASE_STORE_PASSWORD", "--ks-key-alias", releaseSigning.getValue("mikaReleaseKeyAlias"),
-                "--lineage", lineage.path,
-                // 默认只在 Android 13+ 换用新密钥;minSdk 29 的手机都认 v3 换钥,统一从 Android 9 起用新密钥
-                "--rotation-min-sdk-version", "28",
-                "--out", signed.path, out.resolve("app-$abi-release-unsigned.apk").path,
+                "--ks", releaseSigning.getValue("danteReleaseStoreFile"),
+                "--ks-pass", "env:DANTE_RELEASE_STORE_PASSWORD",
+                "--ks-key-alias", releaseSigning.getValue("danteReleaseKeyAlias"),
+                "--key-pass", "env:DANTE_RELEASE_STORE_PASSWORD",
+                "--out", signed.path, unsigned.path,
             ).inheritIO()
-            process.environment()["MIKA_RELEASE_STORE_PASSWORD"] = releaseSigning.getValue("mikaReleaseStorePassword")
+            process.environment()["DANTE_RELEASE_STORE_PASSWORD"] = releaseSigning.getValue("danteReleaseStorePassword")
             check(process.start().waitFor() == 0) { "apksigner failed for $name" }
             out.resolve("$name.idsig").delete()
         }

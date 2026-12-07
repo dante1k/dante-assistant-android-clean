@@ -39,7 +39,7 @@ class DiscordStoreAndChannelTest {
         botToken = "token",
         botUserId = "bot1",
         botUsername = "mika_bot",
-        botDisplayName = "Mika",
+        botDisplayName = "DANTE",
         applicationId = "app1",
         ownerUserId = "owner1",
         ownerUsername = "alice",

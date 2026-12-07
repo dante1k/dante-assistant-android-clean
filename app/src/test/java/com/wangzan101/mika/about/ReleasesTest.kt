@@ -25,7 +25,7 @@ class ReleasesTest {
     fun readsGitHubRelease() {
         val r = Releases.fromGitHub(github)
         assertEquals("0.2.0", r.version)
-        assertEquals("Mika 0.2.0", r.name)
+        assertEquals("DANTE 0.2.0", r.name)
         assertEquals("2026-11-05", r.date)
         assertEquals("https://github.com/wangzan101/Mika/releases/tag/v0.2.0", r.pageUrl)
         assertEquals("https://github.com/x/mika-0.2.0.apk", r.apkUrl)
@@ -75,7 +75,7 @@ class ReleasesTest {
     @Test
     fun arm64DevicePicksTheArm64Apk() {
         val r = Releases.fromGitHub(split, listOf("arm64-v8a", "armeabi-v7a", "armeabi"))
-        assertEquals("https://github.com/x/Mika-v0.1.40-arm64.apk", r.apkUrl)
+        assertEquals("https://github.com/x/DANTE-v0.1.40-arm64.apk", r.apkUrl)
         assertEquals(50L, r.apkSize)
         assertEquals("sha256:arm", r.apkDigest)
     }
@@ -84,7 +84,7 @@ class ReleasesTest {
     fun otherDevicesPickTheUniversalApk() {
         for (abis in listOf(listOf("x86_64", "x86"), listOf("armeabi-v7a", "armeabi"), emptyList())) {
             val r = Releases.fromGitHub(split, abis)
-            assertEquals(abis.toString(), "https://github.com/x/Mika-v0.1.40.apk", r.apkUrl)
+            assertEquals(abis.toString(), "https://github.com/x/DANTE-v0.1.40.apk", r.apkUrl)
             assertEquals("sha256:all", r.apkDigest)
         }
     }
@@ -96,6 +96,6 @@ class ReleasesTest {
         val r = Releases.fromGitHub(only, listOf("x86_64", "x86"))
         assertNull(r.apkUrl)
         assertEquals(r.pageUrl, r.downloadUrl)
-        assertEquals("https://github.com/x/Mika-v0.1.40-arm64.apk", Releases.fromGitHub(only, listOf("arm64-v8a")).apkUrl)
+        assertEquals("https://github.com/x/DANTE-v0.1.40-arm64.apk", Releases.fromGitHub(only, listOf("arm64-v8a")).apkUrl)
     }
 }

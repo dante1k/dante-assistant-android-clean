@@ -298,12 +298,12 @@ class ChatCopyTest {
 
     @Test fun sandboxCopyMarksProjectWorkspacesDistinctly() {
         val projectWs = com.wangzan101.mika.cap.sandbox.WorkspaceUsage(
-            dirName = "p-proj1", conversationId = null, title = "Mika 开发", bytes = 1024L, busy = false, projectId = "proj1",
+            dirName = "p-proj1", conversationId = null, title = "DANTE 开发", bytes = 1024L, busy = false, projectId = "proj1",
         )
         val chatWs = com.wangzan101.mika.cap.sandbox.WorkspaceUsage(
             dirName = "c-chat1", conversationId = "chat1", title = "闲聊", bytes = 512L, busy = false, projectId = null,
         )
-        assertEquals("项目 · Mika 开发", SandboxCopy.workspaceTitle(projectWs))
+        assertEquals("项目 · DANTE 开发", SandboxCopy.workspaceTitle(projectWs))
         assertEquals("闲聊", SandboxCopy.workspaceTitle(chatWs))
     }
 }
